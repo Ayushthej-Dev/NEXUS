@@ -325,7 +325,10 @@ fn uninstall_app(
     fs::remove_dir_all(folder).map_err(|e| e.to_string())
 }
 
-const EXIT_SCRIPT: &str = r#"
+// Escape-key confirmation dialog.
+// The double-hash raw string is important because the JavaScript
+// contains selectors such as "#nexus-resume".
+const EXIT_SCRIPT: &str = r##"
 (function () {
     if (window.__NEXUS_EXIT_READY__) return;
     window.__NEXUS_EXIT_READY__ = true;
@@ -424,7 +427,7 @@ const EXIT_SCRIPT: &str = r#"
         }
     }, true);
 })();
-"#;
+"##;
 
 #[tauri::command]
 async fn launch_app(
@@ -461,7 +464,7 @@ async fn launch_app(
 
     let external_url = asset_url
         .parse()
-        .map_err(|e: url::ParseError| e.to_string())?;
+        .map_err(|e| e.to_string())?;
 
     WebviewWindowBuilder::new(
         &app,
