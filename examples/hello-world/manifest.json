@@ -1,0 +1,7 @@
+{
+  "id": "com.example.hello",
+  "name": "Hello NEXUS",
+  "version": "1.0.0",
+  "description": "A simple example NEXUS app",
+  "entry": "index.html"
+}
