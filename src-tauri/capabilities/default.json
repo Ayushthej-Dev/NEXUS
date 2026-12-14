@@ -1,7 +1,11 @@
+
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "NEXUS main window permissions",
   "windows": ["main"],
-  "permissions": ["core:default", "dialog:default"]
+  "permissions": [
+    "core:default",
+    "dialog:default"
+  ]
 }
