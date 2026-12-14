@@ -1,3 +1,4 @@
+
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "NEXUS",
@@ -29,6 +30,9 @@
   "bundle": {
     "active": true,
     "targets": ["nsis"],
+    "icon": [
+      "icons/icon.ico"
+    ],
     "shortDescription": "NEXUS desktop app runtime",
     "category": "Utility"
   }
