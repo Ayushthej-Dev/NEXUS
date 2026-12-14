@@ -326,8 +326,6 @@ fn uninstall_app(
 }
 
 // Escape-key confirmation dialog.
-// The double-hash raw string is important because the JavaScript
-// contains selectors such as "#nexus-resume".
 const EXIT_SCRIPT: &str = r##"
 (function () {
     if (window.__NEXUS_EXIT_READY__) return;
@@ -430,7 +428,7 @@ const EXIT_SCRIPT: &str = r##"
 "##;
 
 #[tauri::command]
-async fn launch_app(
+fn launch_app(
     app: AppHandle,
     window: WebviewWindow,
     id: String,
@@ -460,11 +458,15 @@ async fn launch_app(
         .get_webview_window("main")
         .ok_or("NEXUS main window is unavailable.")?;
 
-    let asset_url = main_window.convert_file_src(&entry_path);
+    // Tauri 2.13 requires the second protocol argument.
+    // None selects the configured default asset protocol.
+    let asset_url = main_window
+        .convert_file_src(&entry_path, None)
+        .map_err(|e| e.to_string())?;
 
     let external_url = asset_url
         .parse()
-        .map_err(|e| e.to_string())?;
+        .map_err(|e: url::ParseError| e.to_string())?;
 
     WebviewWindowBuilder::new(
         &app,
