@@ -1,0 +1,82 @@
+
+name: Package Photomine
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Create Photomine ADS
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout NEXUS
+        uses: actions/checkout@v4
+
+      - name: Prepare Photomine package
+        shell: pwsh
+        run: |
+          $source = "examples/hello-world/Photomine.html"
+          $stage = "Photomine-Package"
+
+          if (!(Test-Path $source)) {
+            throw "Photomine.html was not found."
+          }
+
+          New-Item -ItemType Directory -Force "$stage/assets" | Out-Null
+
+          Copy-Item $source "$stage/index.html"
+
+          $manifest = @{
+            id = "com.ayushthej.photomine"
+            name = "Photomine"
+            version = "1.0.0"
+            description = "Offline photo and thumbnail editor by Ayush"
+            entry = "index.html"
+            icon = "assets/photomine.svg"
+          } | ConvertTo-Json -Depth 5
+
+          Set-Content "$stage/manifest.json" $manifest -Encoding utf8
+
+          $logo = @'
+          <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+            <defs>
+              <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#5EEAD4"/>
+                <stop offset="100%" stop-color="#2563EB"/>
+              </linearGradient>
+            </defs>
+            <rect width="256" height="256" rx="56" fill="#101216"/>
+            <rect x="28" y="28" width="200" height="200" rx="44" fill="url(#g)" opacity=".15"/>
+            <path d="M66 190V66h48l28 40 28-40h20v124h-34v-72l-14 20h-1l-14-20v72z" fill="url(#g)"/>
+          </svg>
+          '@
+
+          Set-Content "$stage/assets/photomine.svg" $logo -Encoding utf8
+
+      - name: Create ADS archive
+        shell: pwsh
+        run: |
+          Compress-Archive `
+            -Path "Photomine-Package/*" `
+            -DestinationPath "Photomine.zip" `
+            -CompressionLevel Optimal
+
+          Move-Item "Photomine.zip" "Photomine.ads"
+
+          if (!(Test-Path "Photomine.ads")) {
+            throw "Photomine ADS package was not created."
+          }
+
+          Write-Host "Photomine.ads created successfully."
+
+      - name: Upload Photomine ADS
+        uses: actions/upload-artifact@v4
+        with:
+          name: Photomine-ADS
+          path: Photomine.ads
+          if-no-files-found: error
+          retention-days: 14
